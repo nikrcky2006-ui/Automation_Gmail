@@ -1,0 +1,179 @@
+{
+  "name": "Auto Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Thanks for contacting us",
+        "emailType": "text",
+        "message": "={{$json[\"text\"]}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -16
+      ],
+      "id": "40d69c48-679f-4464-81c7-e0d2fcaabf90",
+      "name": "Send a message",
+      "webhookId": "645db31b-26d7-454b-8be6-b042fe768624",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "piZZ8ebDZosYnRmL",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a professional thank-you email for the person who submitted this form.\n\nName: {{$json[\"Full Name\"]}}\n\nEmail: {{ $json.Email }}\n\nCompany: {{ $json['Comapny Name'] }}\n\n\nKeep the email short, friendly, and professional.\n\nReturn only the email body.\n\n---\n\nUse this signature at the end:\n\nBest regards,\nNikhil Kumar\nAI Automation Specialist",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional email assistant.  Write short and friendly thank-you emails for people who submit forms. "
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "=Name: {{ $json['Full Name'] }}  Email: {{$json.Email}}   Write a thank-you email for this person."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "b224945e-88f3-43a2-805e-3d5f5db96c57",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        256
+      ],
+      "id": "a4089106-f277-489b-98e1-8c3d504ca54e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "v8XHUO7OUYF0gMnf",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Thanks for contacting us",
+        "formDescription": "Please provide your details and requirements. We’ll review your submission and contact you as soon as possible.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "placeholder": "e.g Aditya Kumar",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Age",
+              "fieldType": "number",
+              "placeholder": "In Numbers",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Comapny Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "placeholder": "abc123@gmail.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        96,
+        0
+      ],
+      "id": "ee7953ea-bb30-448b-86c8-b5f7b2b89c8d",
+      "name": "On form submission",
+      "webhookId": "2fdd1a0d-1762-4b2e-bbb3-c35434eb6f76",
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb3bcb26-a511-45ba-946d-e9935648668d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "58527552cc3498853ad6ef724e69b244938b6d1c74c87e629e96df0eb398ed9b"
+  },
+  "id": "eNRT2oB9UuzCpx5H",
+  "tags": []
+}
